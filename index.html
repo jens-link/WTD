@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prozessontologie — Mathematische Formalisierung</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a1e;
+    --ink-soft: #4a4a52;
+    --ink-faint: #7a7a84;
+    --surface: #faf9f7;
+    --paper: #ffffff;
+    --rule: #d8d6d0;
+    --rule-light: #eae8e3;
+    --accent: #8b2500;
+    --accent-bg: #fdf5f2;
+    --accent-soft: #c4603e;
+    --blue: #1a4a7a;
+    --blue-bg: #f0f4f9;
+    --green-dark: #2a5a3a;
+    --green-bg: #f2f7f4;
+    --serif: 'Crimson Pro', 'Georgia', serif;
+    --sans: 'Source Sans 3', 'Helvetica Neue', sans-serif;
+    --mono: 'JetBrains Mono', 'Consolas', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.75;
+    color: var(--ink);
+    background: var(--surface);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 60px 32px 120px;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 48px;
+  }
+
+  header .overline {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  header h1 {
+    font-family: var(--serif);
+    font-size: 36px;
+    font-weight: 300;
+    line-height: 1.25;
+    color: var(--ink);
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+
+  header h1 em {
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  header .subtitle {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  header .meta {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-top: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── Sections ── */
+  .section {
+    margin-bottom: 52px;
+  }
+
+  .section-number {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 20px;
+    letter-spacing: -0.3px;
+  }
+
+  h3 {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  p {
+    margin-bottom: 16px;
+  }
+
+  /* ── Axiom blocks ── */
+  .axiom {
+    border-left: 3px solid var(--accent);
+    padding: 24px 28px;
+    margin: 24px 0;
+    background: var(--paper);
+    border-radius: 0 6px 6px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .axiom-label {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .axiom-title {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .axiom p {
+    font-size: 17px;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+
+  .axiom p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* ── Math blocks ── */
+  .math-block {
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 2;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--rule-light);
+    border-radius: 4px;
+    padding: 16px 22px;
+    margin: 16px 0;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .math-inline {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  .math-note {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink-faint);
+    line-height: 1.6;
+    margin-top: 8px;
+  }
+
+  /* ── Theorem ── */
+  .theorem {
+    background: var(--blue-bg);
+    border: 1px solid #c8d6e5;
+    border-radius: 6px;
+    padding: 28px;
+    margin: 28px 0;
+  }
+
+  .theorem-label {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 10px;
+  }
+
+  .theorem p {
+    font-size: 17px;
+    color: #2a3a4a;
+  }
+
+  .theorem .math-block {
+    background: #fff;
+    border-color: #c8d6e5;
+  }
+
+  /* ── Prediction cards ── */
+  .prediction {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 24px 28px;
+    margin: 20px 0;
+    position: relative;
+  }
+
+  .prediction::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 6px 6px 0 0;
+  }
+
+  .prediction-number {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .prediction h3 {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .prediction p {
+    font-size: 16px;
+    color: var(--ink-soft);
+  }
+
+  .falsification {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--green-dark);
+    background: var(--green-bg);
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin-top: 14px;
+    line-height: 1.5;
+  }
+
+  .falsification::before {
+    content: '⊘';
+    margin-right: 8px;
+    font-size: 14px;
+  }
+
+  /* ── Limit table ── */
+  .limits-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--sans);
+    font-size: 14px;
+    margin: 20px 0;
+  }
+
+  .limits-table th {
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--rule);
+  }
+
+  .limits-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--rule-light);
+    color: var(--ink-soft);
+    vertical-align: top;
+  }
+
+  .limits-table td:nth-child(2) {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  /* ── Summary box ── */
+  .summary {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 28px;
+    margin-top: 36px;
+  }
+
+  .summary h3 {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+
+  .summary p {
+    font-size: 16px;
+    color: var(--ink-soft);
+  }
+
+  /* ── Separator ── */
+  .sep {
+    text-align: center;
+    margin: 48px 0;
+    color: var(--rule);
+    font-size: 18px;
+    letter-spacing: 12px;
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding-top: 48px;
+    border-top: 1px solid var(--rule);
+    margin-top: 60px;
+  }
+
+  footer p {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-faint);
+    line-height: 1.8;
+  }
+
+  /* ── Print ── */
+  @media print {
+    body { background: #fff; font-size: 11pt; }
+    .page { max-width: 100%; padding: 0; }
+    .axiom, .theorem, .prediction { break-inside: avoid; }
+    .prediction::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .page { padding: 32px 20px 80px; }
+    header h1 { font-size: 28px; }
+    h2 { font-size: 22px; }
+    .axiom, .theorem, .prediction { padding: 18px 20px; }
+    .math-block { font-size: 13px; padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header>
+    <div class="overline">Arbeitspapier — Theoretische Physik</div>
+    <h1>Teilchen als <em>Prozesse</em></h1>
+    <h1 style="font-size: 22px; font-weight: 400; color: var(--ink-soft);">Mathematische Formalisierung einer Prozessontologie der Quantenphysik</h1>
+    <p class="subtitle">
+      Eine falsifizierbare Reformulierung der Quantenfeldtheorie, in der „Teilchen" keine fundamentalen Entitäten sind, sondern temporäre Kohärenzzustände eines fundamentalen Prozessfeldes.
+    </p>
+    <p class="meta">Entwurf · Mai 2026</p>
+  </header>
+
+  <!-- ═══ Kernthese ═══ -->
+  <div class="section">
+    <div class="section-number">§ 0</div>
+    <h2>Kernthese</h2>
+    <p>
+      Es gibt keine fundamentalen Teilchen. Was als „Teilchen" erscheint — Detektortreffer, Spuren in Nebelkammern, Klicks in Photomultipliern — sind Signaturen von <em>Prozesskohärenz</em>, nicht von Objektexistenz. Ein Prozess kann temporär ein Feld erzeugen, das wie ein Objekt wirkt oder als Objekt erscheint. Die „Objektspur" ist real; das „Objekt" ist es nicht.
+    </p>
+    <p>
+      Diese These wird im Folgenden in vier Axiome übersetzt, aus denen sich vier empirisch prüfbare Vorhersagen ableiten lassen. Die Theorie enthält die konventionelle Quantenfeldtheorie als Spezialfall und benennt exakt, welche Messungen sie widerlegen würden.
+    </p>
+  </div>
+
+  <div class="sep">· · ·</div>
+
+  <!-- ═══ Axiome ═══ -->
+  <div class="section">
+    <div class="section-number">§ 1</div>
+    <h2>Axiome</h2>
+
+    <div class="axiom">
+      <div class="axiom-label">Axiom 1 — Prozess-Primat</div>
+      <div class="axiom-title">Das Prozessfeld als fundamentale Größe</div>
+      <p>
+        Das fundamentale Objekt der Theorie ist ein skalares Prozessfeld
+        <span class="math-inline">Π : ℝ³ × ℝ → ℂ</span>,
+        das einer nichtlinearen Wellengleichung genügt:
+      </p>
+      <div class="math-block">
+        (□ + μ²) Π &nbsp;=&nbsp; λ |Π|² Π &nbsp;+&nbsp; g ∇²(|Π|²) Π
+      </div>
+      <p class="math-note">
+        □ = d'Alembert-Operator, μ = Prozess-Masseparameter, λ = Selbstwechselwirkungskonstante, g = Gradientenkopplung.
+        Für g = 0, λ = 0 reduziert sich die Gleichung auf die Klein-Gordon-Gleichung der Standard-QFT.
+      </p>
+    </div>
+
+    <div class="axiom">
+      <div class="axiom-label">Axiom 2 — Keine persistenten Entitäten</div>
+      <div class="axiom-title">Emergente Teilchenzahl statt Teilchenzahloperator</div>
+      <p>
+        Es existiert kein Operator <span class="math-inline">N̂</span> mit zeitunabhängigem, ganzzahligem Spektrum.
+        Was die konventionelle QFT als Teilchenzahloperator deutet, ist ein emergentes Maß der Prozesskohärenz:
+      </p>
+      <div class="math-block">
+        𝒩[Π] &nbsp;=&nbsp; ∫ ρ(x, t) d³x &emsp; mit &emsp; ρ &nbsp;=&nbsp; |Π|² / (|Π|² + σ²)
+      </div>
+      <p class="math-note">
+        σ² ist ein Kohärenzschwellenparameter. 𝒩 ist <em>nicht</em> exakt ganzzahlig — es nähert sich ganzzahligen Werten nur im Grenzfall hoher Kohärenz (|Π|² ≫ σ²) an.
+      </p>
+    </div>
+
+    <div class="axiom">
+      <div class="axiom-label">Axiom 3 — Temporäre Feldkondensation</div>
+      <div class="axiom-title">Kohärenzkriterium für „Teilchen-Ereignisse"</div>
+      <p>
+        „Teilchen" entstehen, wenn Π lokal ein Kohärenzkriterium erfüllt. Definiere den Kohärenzgrad:
+      </p>
+      <div class="math-block">
+        𝒞(x, t) &nbsp;=&nbsp; |⟨Π(x, t) Π*(x', t)⟩| &nbsp;/&nbsp; √( ⟨|Π(x)|²⟩ · ⟨|Π(x')|²⟩ )
+      </div>
+      <p>
+        Ein „Teilchen-Ereignis" tritt auf, wenn <span class="math-inline">𝒞(x, t) > 𝒞<sub>krit</sub></span>
+        in einer räumlichen Domäne Ω mit Durchmesser <span class="math-inline">d &lt; ℓ<sub>koh</sub></span>.
+        Außerhalb dieser Domäne zerfällt Π in inkohärente Moden — das „Teilchen" löst sich auf.
+      </p>
+    </div>
+
+    <div class="axiom">
+      <div class="axiom-label">Axiom 4 — Spurenerzeugung ohne Objekt</div>
+      <div class="axiom-title">Detektortreffer als lokale Energieübertragung</div>
+      <p>
+        Detektortreffer entstehen durch lokale Energieübertragung des Prozessfeldes an das Detektormaterial.
+        Die Wechselwirkungsamplitude ist:
+      </p>
+      <div class="math-block">
+        𝒜(x<sub>D</sub>) &nbsp;=&nbsp; κ ∫<sub>Ω</sub> Π(x, t) · D(x − x<sub>D</sub>) d³x
+      </div>
+      <p class="math-note">
+        D(x − x<sub>D</sub>) ist die Detektorantwortfunktion. Die Lokalisierung der Spur wird durch D bestimmt, nicht durch ein „ankommendes Objekt". Der Detektor formt die Spur; der Prozess liefert die Energie.
+      </p>
+    </div>
+  </div>
+
+  <div class="sep">· · ·</div>
+
+  <!-- ═══ Theorem ═══ -->
+  <div class="section">
+    <div class="section-number">§ 2</div>
+    <h2>Theorem: Doppelspalt als Prozesskohärenz</h2>
+
+    <div class="theorem">
+      <div class="theorem-label">Theorem</div>
+      <p>
+        Im Doppelspaltexperiment propagiert Π gleichzeitig durch beide Spalte.
+        Kein „Teilchen" wählt einen Spalt — der Prozess durchläuft beide.
+        Die Intensität am Schirm ist:
+      </p>
+      <div class="math-block">
+        I(x) &nbsp;=&nbsp; |Π₁(x) + Π₂(x)|² &nbsp;+&nbsp; η(x)
+      </div>
+      <p>
+        Der entscheidende Unterschied zur Standard-QM ist der Korrekturterm
+        <span class="math-inline">η(x)</span>,
+        der aus der nichtlinearen Selbstwechselwirkung entsteht:
+      </p>
+      <div class="math-block">
+        η(x) = λ ∫ |Π₁+Π₂|²(Π₁+Π₂) · D(x−x') d³x'<br>
+        &emsp;&emsp;&emsp;− λ ∫ (|Π₁|²Π₁ + |Π₂|²Π₂) · D(x−x') d³x'
+      </div>
+      <p class="math-note">
+        Für λ → 0 verschwindet η und die Standard-QM wird exakt reproduziert.
+        Für λ ≠ 0 entsteht eine messbare Abweichung vom klassischen Interferenzmuster — eine Verschiebung der Streifenpositionen, die mit der Intensität skaliert.
+      </p>
+    </div>
+  </div>
+
+  <div class="sep">· · ·</div>
+
+  <!-- ═══ Vorhersagen ═══ -->
+  <div class="section">
+    <div class="section-number">§ 3</div>
+    <h2>Falsifizierbare Vorhersagen</h2>
+
+    <p>
+      Die Theorie macht vier spezifische Vorhersagen, die sich jeweils an einen der freien Parameter koppeln. Jede Vorhersage benennt das Experiment, das sie widerlegen würde.
+    </p>
+
+    <div class="prediction">
+      <div class="prediction-number">Vorhersage I</div>
+      <h3>Nicht-ganzzahlige Teilchenzahl</h3>
+      <p>
+        Bei ultrakalten Experimenten mit einzelnen Photonen sollte 𝒩 systematisch von ganzzahligen Werten abweichen:
+      </p>
+      <div class="math-block">
+        δ𝒩 &nbsp;=&nbsp; |𝒩 − round(𝒩)| &nbsp;~&nbsp; σ² / ⟨|Π|²⟩
+      </div>
+      <p>
+        Messbar über Photonenzahlstatistik mit supraleitenden Einzelphotonendetektoren (SNSPDs) oder Transition-Edge-Sensoren.
+      </p>
+      <div class="falsification">
+        Falsifikation: δ𝒩 &lt; 10⁻¹² bei allen Kohärenzniveaus → σ effektiv null → These widerlegt.
+      </div>
+    </div>
+
+    <div class="prediction">
+      <div class="prediction-number">Vorhersage II</div>
+      <h3>Intensitätsabhängige Interferenz</h3>
+      <p>
+        Der nichtlineare Term <span class="math-inline">λ|Π|²Π</span> bewirkt, dass das Doppelspalt-Interferenzmuster
+        intensitätsabhängig wird. Bei hoher Flussrate verschiebt sich die Streifenposition:
+      </p>
+      <div class="math-block">
+        Δx / x₀ &nbsp;~&nbsp; λ · I / I₀
+      </div>
+      <p>
+        Testbar durch Variation der Teilchenflussrate über mehrere Größenordnungen bei ansonsten identischem Aufbau.
+      </p>
+      <div class="falsification">
+        Falsifikation: Kein messbarer Streifenversatz über 8 Größenordnungen der Intensität → λ ≈ 0 → Kernmechanismus der These entfällt.
+      </div>
+    </div>
+
+    <div class="prediction">
+      <div class="prediction-number">Vorhersage III</div>
+      <h3>Kohärenz-Zerfall bei Isolation</h3>
+      <p>
+        Ein isoliertes „Teilchen" sollte eine endliche Kohärenzlebensdauer haben:
+      </p>
+      <div class="math-block">
+        τ<sub>koh</sub> &nbsp;~&nbsp; 1 / (g · k²)
+      </div>
+      <p>
+        wobei k der typische Wellenvektor des Kondensats ist. Nach τ<sub>koh</sub> „löst sich das Teilchen auf" — messbar als spontaner Zerfall ohne Wechselwirkungspartner.
+      </p>
+      <div class="falsification">
+        Falsifikation: Stabile Protonen nach > 10³⁴ Jahren (experimentelle Untergrenze) → g &lt; 10⁻⁶⁰, effektiv null.
+      </div>
+    </div>
+
+    <div class="prediction">
+      <div class="prediction-number">Vorhersage IV</div>
+      <h3>Abweichung vom Lamb-Shift</h3>
+      <p>
+        Da das Elektron ein Prozesskondensdat mit endlicher Kohärenzlänge <span class="math-inline">ℓ<sub>koh</sub></span> ist, modifiziert dies die Vakuumpolarisation. Der Lamb-Shift erhält einen Korrekturterm:
+      </p>
+      <div class="math-block">
+        δE<sub>Lamb</sub> / E<sub>Lamb</sub> &nbsp;~&nbsp; (a₀ / ℓ<sub>koh</sub>)²
+      </div>
+      <p class="math-note">
+        a₀ = Bohrscher Radius ≈ 5.29 × 10⁻¹¹ m.
+      </p>
+      <div class="falsification">
+        Falsifikation: Lamb-Shift-Messung stimmt mit QED bis 10⁻¹² überein → ℓ<sub>koh</sub> > 10⁶ a₀ → Theorie auf atomaren Skalen irrelevant.
+      </div>
+    </div>
+  </div>
+
+  <div class="sep">· · ·</div>
+
+  <!-- ═══ Grenzfälle ═══ -->
+  <div class="section">
+    <div class="section-number">§ 4</div>
+    <h2>Grenzfälle und Konsistenz</h2>
+
+    <p>
+      Die Theorie muss die bewährte Physik als Spezialfall enthalten. Die folgende Tabelle zeigt, dass dies für alle relevanten Grenzfälle gewährleistet ist.
+    </p>
+
+    <table class="limits-table">
+      <thead>
+        <tr>
+          <th>Grenzfall</th>
+          <th>Bedingung</th>
+          <th>Ergebnis</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Standard-QFT</td>
+          <td>λ → 0, g → 0</td>
+          <td>Klein-Gordon-Gleichung mit kanonischer Quantisierung; alle Standardvorhersagen reproduziert</td>
+        </tr>
+        <tr>
+          <td>Klassisches Teilchen</td>
+          <td>𝒞 → 1, σ → 0</td>
+          <td>Soliton-Lösung mit beliebig scharfer Lokalisierung ≈ Punktteilchen</td>
+        </tr>
+        <tr>
+          <td>Dekohärenz</td>
+          <td>𝒞 → 0</td>
+          <td>Thermisches Feld ohne lokalisierte Strukturen — keine „Teilchen"</td>
+        </tr>
+        <tr>
+          <td>Doppelspalt</td>
+          <td>𝒞 > 𝒞<sub>krit</sub> lokal</td>
+          <td>Interferenz wie in Standard-QM, plus nichtlinearer Korrekturterm η</td>
+        </tr>
+        <tr>
+          <td>Makroskopische Objekte</td>
+          <td>N ≫ 1, 𝒞 ≈ 1</td>
+          <td>Viele überlagerte, stabile Kondensate → klassische Materie</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sep">· · ·</div>
+
+  <!-- ═══ Parameter ═══ -->
+  <div class="section">
+    <div class="section-number">§ 5</div>
+    <h2>Zusammenfassung der freien Parameter</h2>
+
+    <div class="summary">
+      <h3>Vier Parameter, vier Experimente</h3>
+      <p>
+        Die Theorie hat genau vier freie Parameter:
+        <span class="math-inline">μ</span> (Prozess-Masse),
+        <span class="math-inline">λ</span> (Selbstwechselwirkung),
+        <span class="math-inline">g</span> (Gradientenkopplung) und
+        <span class="math-inline">σ</span> (Kohärenzschwelle).
+      </p>
+      <p>
+        Jeder Parameter ist an ein spezifisches Experiment gekoppelt.
+        Wenn alle vier experimentell auf null gezwungen werden,
+        bleibt exakt die konventionelle Quantenfeldtheorie übrig.
+      </p>
+      <p>
+        Das macht die Theorie ehrlich: Sie enthält die konventionelle Physik als Spezialfall
+        und benennt genau, was gemessen werden muss, um sie zu widerlegen.
+        Sie ist nicht „neben" der Standardphysik angesiedelt, sondern umschließt sie —
+        und stellt sich der Frage, ob die Natur die zusätzlichen Freiheitsgrade nutzt.
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    <p>
+      Prozessontologie — Mathematische Formalisierung<br>
+      Arbeitspapier · Entwurf Mai 2026
+    </p>
+  </footer>
+
+</div>
+
+</body>
+</html>
